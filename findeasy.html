@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#e6ecef;--ink:#16202a;--mute:#5d6b78;--line:#c9d3da;--card:#fff;--soft:#f1f5f7;--pic:#dfe6ea;--yellow:#f5c518;--onyellow:#16202a;--lost:#c8412f;--found:#1d7a68;--new:#fff8dc;
+--head:'Bricolage Grotesque',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12181e;--ink:#e8eef2;--mute:#97a6b3;--line:#2c3a45;--card:#1b242c;--soft:#222d36;--pic:#26323c;--lost:#ef7a68;--found:#4cc2a8;--new:#3a3517}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12181e;--ink:#e8eef2;--mute:#97a6b3;--line:#2c3a45;--card:#1b242c;--soft:#222d36;--pic:#26323c;--lost:#ef7a68;--found:#4cc2a8;--new:#3a3517}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{font:800 22px var(--head);letter-spacing:-.02em}
+.brand i{display:inline-block;width:14px;height:14px;border-radius:50%;border:4px solid var(--ink);margin-right:8px;vertical-align:-1px;background:var(--yellow)}
+.actions{display:flex;gap:10px;align-items:center}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--yellow);color:var(--onyellow);border-color:var(--ink)}
+.bell{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.bell b{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:var(--lost);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+[hidden]{display:none!important}
+.hero{padding:30px 0 20px;max-width:680px}
+h1{font:800 clamp(32px,6vw,52px)/1.05 var(--head);letter-spacing:-.03em}
+.hero p{color:var(--mute);margin-top:12px;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 26px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:9px 16px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar input,.bar select{border:2px solid var(--line);background:var(--card);border-radius:8px;padding:9px 12px}
+.bar input{flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px;padding-bottom:60px}
+.tag{background:var(--card);border-radius:6px 6px 14px 14px;position:relative;padding-top:30px;box-shadow:0 1px 0 var(--line),0 8px 16px -10px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}
+.tag::before{content:"";position:absolute;top:9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg)}
+.tag.lost{border-top:6px solid var(--lost)}.tag.found{border-top:6px solid var(--found)}.tag.done{opacity:.55}
+.kind{position:absolute;top:8px;right:12px;font-weight:700;font-size:13px}
+.lost .kind{color:var(--lost)}.found .kind{color:var(--found)}
+.pic{aspect-ratio:4/3;background:var(--pic);display:grid;place-items:center;color:var(--mute);font:800 44px var(--head);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{font:700 19px/1.2 var(--head)}
+.body p{color:var(--mute);font-size:14px}
+.meta{font-size:14px}.meta span{display:block}
+.by{font-size:13px;color:var(--mute);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.row{display:flex;gap:8px;margin-top:8px}.row .btn{padding:7px 12px;font-size:14px;flex:1}
+.contact{font-size:14px;background:var(--soft);border-radius:8px;padding:10px;display:none}
+.contact.open{display:block}.contact a{color:var(--ink);font-weight:700}
+.empty{grid-column:1/-1;padding:50px 0;color:var(--mute);text-align:center}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,15,20,.6)}
+form{padding:24px;display:grid;gap:14px}
+form h2{font:800 26px var(--head);letter-spacing:-.02em}
+form .sub{color:var(--mute);margin-top:-8px;font-size:15px}
+label{display:grid;gap:5px;font-weight:700;font-size:14px}
+label input,label select,label textarea{border:2px solid var(--line);background:var(--card);border-radius:8px;padding:9px 11px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--lost);font-size:14px;min-height:20px}
+.fr{display:flex;gap:10px;justify-content:flex-end}
+.panel{position:absolute;right:20px;top:68px;width:min(380px,92vw);background:var(--card);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.4);z-index:20;max-height:70vh;overflow:auto}
+.panel h4{padding:14px 16px;border-bottom:1px solid var(--line);font:700 17px var(--head)}
+.note{padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;display:flex;gap:10px}
+.note.new{background:var(--new)}.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:8px;z-index:50;width:min(420px,92vw)}
+.toast{background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i>Campus Lost &amp; Found</div>
+    <div class="actions">
+      <button class="btn bell" id="bell" aria-label="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+        <b id="badge" hidden>0</b>
+      </button>
+      <button class="btn primary" id="postBtn">Post an item</button>
+    </div>
+  </header>
+  <div class="panel" id="panel" hidden><h4>Recent posts</h4><div id="notes"></div></div>
+  <section class="hero">
+    <h1>Lost something on campus? Someone may have already found it.</h1>
+    <p>Post what you lost or found. Everyone with the page open sees it the moment it goes up.</p>
+  </section>
+  <div class="bar">
+    <div class="seg" id="seg"><button aria-pressed="true" data-k="">All</button><button aria-pressed="false" data-k="lost">Lost</button><button aria-pressed="false" data-k="found">Found</button></div>
+    <input id="q" type="search" placeholder="Search by item, place or detail" aria-label="Search">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  </div>
+  <main class="grid" id="grid"><div class="empty">Loading…</div></main>
+</div>
+
+<dialog id="regDlg"><form id="regForm">
+  <h2>Before you start</h2>
+  <p class="sub">Your contact details are shown to other students only when they tap Contact on an item you posted.</p>
+  <label>Full name<input name="name" required autocomplete="name"></label>
+  <div class="two">
+    <label>College email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Phone number<input name="phone" type="tel" required autocomplete="tel" placeholder="10 digits"></label>
+  </div>
+  <div class="two">
+    <label>Department<input name="department" required placeholder="e.g. CSE"></label>
+    <label>Year<select name="year"><option>1st year</option><option>2nd year</option><option>3rd year</option><option>4th year</option></select></label>
+  </div>
+  <label>Roll number<input name="roll_no" required></label>
+  <div class="err" id="regErr"></div>
+  <div class="fr"><button class="btn primary" type="submit">Save and continue</button></div>
+</form></dialog>
+
+<dialog id="postDlg"><form id="postForm">
+  <h2>Post an item</h2>
+  <div class="seg" id="kindSeg" style="justify-self:start"><button type="button" aria-pressed="true" data-k="lost">I lost it</button><button type="button" aria-pressed="false" data-k="found">I found it</button></div>
+  <label>What is it?<input name="title" required maxlength="120" placeholder="Black Boat headphones"></label>
+  <div class="two">
+    <label>Category<select name="category" id="postCat"></select></label>
+    <label>Date<input name="event_date" type="date" required></label>
+  </div>
+  <label>Where?<input name="location" required maxlength="120" placeholder="Library, 2nd floor"></label>
+  <label>Details<textarea name="description" rows="3" maxlength="1000" placeholder="Colour, marks, what is inside, where it is now"></textarea></label>
+  <label>Photo (optional)<input name="image" type="file" accept="image/*"></label>
+  <div class="err" id="postErr"></div>
+  <div class="fr"><button class="btn" type="button" id="cancelPost">Cancel</button><button class="btn primary" type="submit" id="postSubmit">Post item</button></div>
+</form></dialog>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const CATS=['ID card','Wallet','Phone','Keys','Bag','Books','Electronics','Clothing','Other'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let me=null,kind='',postKind='lost',timer,items=[],col=null,ready=false,seen=new Set();
+try{me=JSON.parse(store.get('lf_user'))}catch(e){}
+CATS.forEach(c=>{$('#cat').add(new Option(c,c));$('#postCat').add(new Option(c,c))});
+$('#postForm [name=event_date]').value=new Date().toISOString().slice(0,10);
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),5000)}
+function segment(root,cb){root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  root.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.k)})}
+const fmt=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+
+/* ---- registration (profile kept in this browser) ---- */
+function needRegister(){if(!me)$('#regDlg').showModal()}
+$('#regDlg').addEventListener('cancel',e=>e.preventDefault());
+$('#regForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#regErr').textContent='';
+  const d=Object.fromEntries(new FormData(e.target));
+  Object.keys(d).forEach(k=>d[k]=String(d[k]).trim());
+  d.email=d.email.toLowerCase();
+  if(d.phone.replace(/[+ ]/g,'').replace(/\d/g,'').length||d.phone.length<10){$('#regErr').textContent='Enter a valid phone number.';return}
+  let id=null;
+  try{const u=await claude.use('user');id=u&&await u.id()}catch(x){}
+  d.id=id||('guest-'+Math.random().toString(36).slice(2,10));
+  me=d;store.set('lf_user',JSON.stringify(me));
+  $('#regDlg').close();toast('Welcome, '+me.name.split(' ')[0]+'.');
+});
+
+/* ---- data ---- */
+function startDb(){
+  claude.use('db').then(db=>{
+    if(!db){$('#grid').innerHTML='<div class="empty">Sign in to claude.ai to see and post items.</div>';return}
+    col=db.collection('items');
+    const t=setTimeout(()=>{if(!ready)$('#grid').innerHTML='<div class="empty">Could not load items. Refresh to try again.</div>'},10000);
+    col.orderBy('created_at','desc').limit(200).onSnapshot(snap=>{
+      clearTimeout(t);
+      const fresh=[];
+      items=snap.docs.map(d=>({id:d.id,...d.data()}));
+      items.forEach(i=>{if(ready&&!seen.has(i.id)&&me&&i.user_id!==me.id)fresh.push(i);seen.add(i.id)});
+      ready=true;fresh.forEach(i=>toast(i.poster_name+' '+i.kind+' '+i.title+' near '+i.location));
+      render();notes();
+    },err=>{$('#grid').innerHTML='<div class="empty">Could not load items ('+esc(err.code)+').</div>'});
+  }).catch(()=>{$('#grid').innerHTML='<div class="empty">This page needs to be opened on claude.ai.</div>'});
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value;
+  let list=items.filter(i=>(!kind||i.kind===kind)&&(!cat||i.category===cat)&&(!q||[i.title,i.description,i.location].join(' ').toLowerCase().includes(q)));
+  list.sort((a,b)=>(a.status==='resolved')-(b.status==='resolved'));
+  $('#grid').innerHTML=list.length?list.map(card).join(''):'<div class="empty">Nothing here yet. Be the first to post an item.</div>';
+}
+function card(i){
+  const mine=me&&i.user_id===me.id,done=i.status==='resolved';
+  const pic=i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}">`:esc((i.category||'?')[0]);
+  return `<article class="tag ${esc(i.kind)} ${done?'done':''}">
+    <span class="kind">${done?'Returned':i.kind==='lost'?'Lost':'Found'}</span>
+    <div class="pic">${pic}</div>
+    <div class="body"><h3>${esc(i.title)}</h3>${i.description?`<p>${esc(i.description)}</p>`:''}
+      <div class="meta"><span>${esc(i.location)}</span><span>${esc(i.category)}, ${fmt(i.event_date)}</span></div>
+      <div class="by">Posted by ${esc(i.poster_name)}, ${esc(i.poster_dept)} ${esc(i.poster_year)}</div>
+      <div class="contact" id="c${esc(i.id)}">Call <a href="tel:${esc(i.poster_phone)}">${esc(i.poster_phone)}</a><br>Email <a href="mailto:${esc(i.poster_email)}">${esc(i.poster_email)}</a></div>
+      ${done?'':`<div class="row"><button class="btn" data-contact="${esc(i.id)}">Contact</button>${mine?`<button class="btn primary" data-done="${esc(i.id)}">Mark returned</button>`:''}</div>`}
+    </div></article>`;
+}
+$('#grid').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-contact]'),d=e.target.closest('[data-done]');
+  if(c)document.getElementById('c'+c.dataset.contact).classList.toggle('open');
+  if(d&&confirm('Mark this item as returned?')){
+    try{await col.doc(d.dataset.done).update({status:'resolved'})}catch(err){toast('Could not update: '+(err.message||err.code))}
+  }
+});
+segment($('#seg'),k=>{kind=k;render()});
+$('#cat').onchange=render;
+$('#q').oninput=()=>{clearTimeout(timer);timer=setTimeout(render,200)};
+
+/* ---- posting ---- */
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.65))};
+  img.onerror=()=>rej(new Error('Photo could not be read.'));img.src=url})}
+$('#postBtn').onclick=()=>{me?$('#postDlg').showModal():needRegister()};
+$('#cancelPost').onclick=()=>$('#postDlg').close();
+segment($('#kindSeg'),k=>postKind=k);
+$('#postForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#postErr').textContent='';
+  if(!col){$('#postErr').textContent='Not connected yet. Try again in a moment.';return}
+  const f=e.target,fd=new FormData(f),btn=$('#postSubmit');btn.disabled=true;
+  try{
+    let image=null;const file=fd.get('image');
+    if(file&&file.size)image=await shrink(file);
+    await col.add({user_id:me.id,kind:postKind,title:fd.get('title').trim().slice(0,120),description:fd.get('description').trim().slice(0,1000),
+      category:fd.get('category'),location:fd.get('location').trim().slice(0,120),event_date:fd.get('event_date'),image,status:'open',
+      created_at:new Date().toISOString(),poster_name:me.name,poster_dept:me.department,poster_year:me.year,poster_phone:me.phone,poster_email:me.email});
+    f.reset();f.event_date.value=new Date().toISOString().slice(0,10);$('#postDlg').close();toast('Posted. Everyone has been notified.');
+  }catch(err){$('#postErr').textContent=err.message||'Could not post. Try again.'}
+  btn.disabled=false;
+});
+
+/* ---- notifications (recent posts by others) ---- */
+function notes(){
+  const last=Number(store.get('lf_seen')||0),open=!$('#panel').hidden;
+  const others=items.filter(i=>!me||i.user_id!==me.id).slice(0,30);
+  const unread=others.filter(i=>Date.parse(i.created_at)>last).length;
+  $('#badge').textContent=unread;$('#badge').hidden=!unread||open;
+  $('#notes').innerHTML=others.length?others.map(i=>`<div class="note ${Date.parse(i.created_at)>last?'new':''}"><span class="dot" style="background:var(--${i.kind==='lost'?'lost':'found'})"></span><span>${esc(i.poster_name)} ${i.kind} ${esc(i.title)} near ${esc(i.location)}</span></div>`).join(''):'<div class="note">No posts yet.</div>';
+}
+$('#bell').onclick=()=>{const p=$('#panel');p.hidden=!p.hidden;if(!p.hidden){notes();store.set('lf_seen',String(Date.now()));$('#badge').hidden=true}};
+document.addEventListener('click',e=>{if(!e.target.closest('#panel,#bell'))$('#panel').hidden=true});
+
+startDb();needRegister();
+</script>
+</body>
+</html>
